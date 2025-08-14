@@ -13,12 +13,18 @@
 #ifndef _JAUDIO_H_
 #define _JAUDIO_H_
 
-
+#if defined(PSP)
 #include <pspiofilemgr.h>
 #include <pspaudiolib.h>
+#elif defined(VITA)
+#include <psp2/audioout.h>
+#include <psp2/kernel/threadmgr.h>
+#include <psp2/io/fcntl.h>
+typedef int SceUID;
+#endif
+
 #include <malloc.h>
 #include <string.h>
-
 
 ///////////////////////////////////////////////////////////////////
 #define PW_REPLAY 0x00000001		//
@@ -40,7 +46,7 @@ typedef struct _WAVDATA
 	unsigned short bytePerSample;	// 
 	unsigned long soundSize;		// 
 	char* buffer;					// sound data
-	SceUID fd;						// file id for streaming
+	int fd;						// file id for streaming
 	unsigned long bytePosition;		// current read position
 	char nSample;					// progress rate
 	unsigned long sizeStep;			// 
@@ -83,7 +89,13 @@ void ResumeMP3(JMP3 *mp3);
 
 void ReleaseMP3Decoder();
 void MP3AudioOutCallback(void* buf, unsigned int length, void *userdata);
+
+#if defined(PSP)
 int decodeThread2(SceSize args, void *argp);
+#elif defined(VITA)
+int decodeThread2(int args, void *argp);
+#endif
+
 extern bool g_MP3DecoderOK;
 
 #endif

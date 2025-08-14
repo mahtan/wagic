@@ -78,7 +78,7 @@ protected:
 
 public:
 
-#if defined (PSP)
+#if defined (PSP) || defined (VITA)
   int PixelSize(int textureMode);
 #endif
 
@@ -135,6 +135,28 @@ public:
 	///
 	//////////////////////////////////////////////////////////////////////////
 	JTexture* LoadTexture(const char* filename, int mode = 0, int textureFormat = TEXTURE_FORMAT);
+
+#if defined (VITA)
+	//////////////////////////////////////////////////////////////////////////
+	/// Load a JPEG texture from file.
+	///
+	/// @param filename - Name of JPEG file.
+	/// @param mode - Choose to put texture in VRAM (not used on Vita).
+	/// @param textureFormat - Texture format.
+	///
+	//////////////////////////////////////////////////////////////////////////
+	JTexture* LoadJPG(const char* filename, int mode = 0, int textureFormat = TEXTURE_FORMAT);
+
+	//////////////////////////////////////////////////////////////////////////
+	/// Load a PNG texture from file.
+	///
+	/// @param filename - Name of PNG file.
+	/// @param mode - Choose to put texture in VRAM (not used on Vita).
+	/// @param textureFormat - Texture format.
+	///
+	//////////////////////////////////////////////////////////////////////////
+	JTexture* LoadPNG(const char* filename, int mode = 0, int textureFormat = TEXTURE_FORMAT);
+#endif
 
     /*
     ** Helper function - on Win, LoadTexture previously performed the image transfer into GL memory.

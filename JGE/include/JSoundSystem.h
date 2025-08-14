@@ -45,6 +45,14 @@
 
 #include "JAudio.h"
 #include "JMP3.h"
+#elif defined (VITA)
+#include <psp2/audioout.h>
+#include <psp2/kernel/threadmgr.h>
+#include <time.h>
+#include <string.h>
+
+#include "JAudio.h"
+#include "JMP3.h"
 #endif
 
 #ifdef WITH_FMOD
@@ -73,7 +81,7 @@ public:
     Phonon::MediaObject* mMediaObject;
 public slots:
     void seekAtTheBegining();
-#elif defined (PSP)
+#elif defined (PSP) || defined (VITA)
     JMP3* mTrack;
 #elif defined (IOS)
     std::string filename;
@@ -108,7 +116,7 @@ public:
 #if (defined QT_CONFIG) && (!defined USE_PHONON)
     QMediaPlayer* effect;
     void* mSample;
-#elif defined (PSP)
+#elif defined (PSP) || defined (VITA)
     WAVDATA *mSample;
 #elif defined (IOS)
     std::string filename;
@@ -252,7 +260,7 @@ protected:
     void DestroySoundSystem();
 
 private:
-#if (defined PSP || defined ANDROID)
+#if (defined PSP || defined VITA || defined ANDROID)
     JMusic *mCurrentMusic;
     JSample *mCurrentSample;
 #endif

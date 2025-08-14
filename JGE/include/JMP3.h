@@ -45,6 +45,7 @@ public:
   JMP3();
   ~JMP3();
   static void init();
+  static void destroy();
   bool fillBuffers();
   bool load(const std::string& filename, int inBufferSize = 16*1024, int outBufferSize = 16 * (1152/2));
   bool unload();

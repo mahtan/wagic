@@ -1,0 +1,31 @@
+app:
+  name: "Wagic"
+  title_id: "WAGC00001"
+  version: "01.00"
+  category: gd
+  short_title: "Wagic"
+  author: "Wagic Team"
+  icon: "sce_sys/icon0.png"
+  startup: "sce_sys/livearea/contents/startup.png"  
+  background: "sce_sys/livearea/contents/bg.png"
+  template: "sce_sys/livearea/contents/template.xml"
+
+build:
+  eboot: "eboot.bin"
+  assets: "Res"
+  libs: 
+    - vita2d
+    - SceDisplay_stub
+    - SceCtrl_stub
+    - SceAudio_stub
+    - SceSysmodule_stub
+    - SceGxm_stub
+    - ScePgf_stub
+    - ScePvf_stub
+    - SceCommonDialog_stub
+    - freetype
+    - png
+    - jpeg
+    - z
+    - m
+    - c

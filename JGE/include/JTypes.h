@@ -24,6 +24,38 @@
 #include <pspaudiolib.h>
 #include <psprtc.h>
 #include "JAudio.h"
+#elif defined (VITA)
+#include <vita2d.h>
+#include <psp2/kernel/processmgr.h>
+#include <psp2/ctrl.h>
+#include <psp2/rtc.h>
+#include <psp2/display.h>
+#include <psp2/power.h>
+#include <psp2/audioout.h>
+#include <psp2/kernel/threadmgr.h>
+#include <time.h>
+#include <string.h>
+#include <stdint.h>
+
+// === MAPPAGE CONTRÔLES PSP → PS VITA ===
+#define PSP_CTRL_SELECT     SCE_CTRL_SELECT
+#define PSP_CTRL_START      SCE_CTRL_START
+#define PSP_CTRL_UP         SCE_CTRL_UP
+#define PSP_CTRL_RIGHT      SCE_CTRL_RIGHT
+#define PSP_CTRL_DOWN       SCE_CTRL_DOWN
+#define PSP_CTRL_LEFT       SCE_CTRL_LEFT
+#define PSP_CTRL_LTRIGGER   SCE_CTRL_LTRIGGER
+#define PSP_CTRL_RTRIGGER   SCE_CTRL_RTRIGGER
+#define PSP_CTRL_TRIANGLE   SCE_CTRL_TRIANGLE
+#define PSP_CTRL_CIRCLE     SCE_CTRL_CIRCLE
+#define PSP_CTRL_CROSS      SCE_CTRL_CROSS
+#define PSP_CTRL_SQUARE     SCE_CTRL_SQUARE
+#define PSP_CTRL_HOME       SCE_CTRL_PSBUTTON
+#define PSP_CTRL_HOLD       0x20000000  // Pas d'équivalent direct
+#define PSP_CTRL_NOTE       0x40000000  // Pas d'équivalent direct
+
+// Structure pour compatibilité
+typedef SceCtrlData PspCtrlData;
 
 #else
 
@@ -47,6 +79,10 @@ enum {
 
 #ifdef PSP
 #include <fastmath.h>
+#elif defined(VITA)
+#include <math.h>
+#define COSF(x) cosf(x)
+#define SINF(x) sinf(x)
 #else
 #include <math.h>
 #endif
@@ -69,10 +105,17 @@ enum {
 #define SAFE_DELETE_ARRAY(x)	if (x) { delete [] x; x = NULL; }
 
 
+#if defined(VITA)
+#define SCREEN_WIDTH 			960
+#define SCREEN_HEIGHT 			544
+#define SCREEN_WIDTH_F 			960.0f
+#define SCREEN_HEIGHT_F			544.0f
+#else
 #define SCREEN_WIDTH 			480
 #define SCREEN_HEIGHT 			272
 #define SCREEN_WIDTH_F 			480.0f
 #define SCREEN_HEIGHT_F			272.0f
+#endif
 
 
 #ifdef CONSOLE_CONFIG
@@ -96,6 +139,10 @@ enum {
 //	#define DEFAULT_BLEND		BLEND_DEFAULT
 //	#define BLEND_OPTION_ADD	BLEND_COLORADD
 //	#define BLEND_OPTION_BLEND	(BLEND_COLORADD | BLEND_ALPHABLEND | BLEND_NOZWRITE)
+#elif defined(VITA)
+#define DEFAULT_BLEND		0
+#define BLEND_OPTION_ADD	1
+#define BLEND_OPTION_BLEND	2
 #else
 #define DEFAULT_BLEND		GU_TFX_MODULATE
 #define BLEND_OPTION_ADD	GU_TFX_ADD
@@ -106,7 +153,7 @@ enum {
 #if (defined WIN32) && (!defined LINUX)
 	#include <windows.h>
 #endif
-#if defined(LINUX) && (!defined WIN32) || defined(IOS) || defined (ANDROID)
+#if defined(LINUX) && (!defined WIN32) || defined(IOS) || defined (ANDROID) || defined(VITA)
 typedef uint8_t byte;
 typedef uint32_t DWORD;
 typedef uint8_t BYTE;
@@ -139,6 +186,8 @@ typedef uint32_t u32;
 #elif defined (ANDROID)
 #include <GLES/gl.h>
 #include <GLES/glext.h>
+#elif defined (VITA)
+// PS Vita utilise vita2d, pas d'OpenGL direct
 #elif defined (WIN32) || defined (LINUX)
 #include <GL/gl.h>
 #include <GL/glu.h>
@@ -242,7 +291,111 @@ typedef struct
     ScePspFVector3 pos;
 } PSPVertex3D;
 
-#else //non PSP
+#elif defined (VITA)
+
+// Définitions PS Vita  
+#define PIXEL_SIZE				4
+#define FRAME_BUFFER_WIDTH 		960
+#define FRAME_BUFFER_SIZE		FRAME_BUFFER_WIDTH*SCREEN_HEIGHT*PIXEL_SIZE
+
+#define SLICE_SIZE_F			64.0f
+
+// Structures compatibles PSP pour les vecteurs
+typedef struct {
+    float x, y;
+} ScePspFVector2;
+
+typedef struct {
+    float x, y, z;
+} ScePspFVector3;
+
+typedef struct
+{
+    ScePspFVector2 texture;
+    ScePspFVector3 pos;
+} PSPVertex3D;
+
+// Formats de buffer et texture compatibles PSP
+#define BUFFER_FORMAT			GU_PSM_8888
+#define TEXTURE_COLOR_FORMAT		GU_COLOR_8888
+#define GU_COLOR_8888			0
+#define GU_COLOR_5551			1  
+#define GU_COLOR_4444			2
+
+// Modes de texture (compatibilité GU)
+#define GU_TFX_MODULATE			0
+#define GU_TFX_DECAL			1
+#define GU_TFX_BLEND			2  
+#define GU_TFX_REPLACE			3
+#define GU_TFX_ADD			4
+
+// Fonctions compatibles PSP (stubs ou implémentations alternatives)
+inline void* sceGuGetMemory(int size) { 
+    return malloc(size); 
+}
+inline void sceGuSendCommandi(int cmd, int arg) {
+    // Stub - pas d'équivalent direct sur Vita
+}
+
+// Compatibilité blends
+#define BLEND_ZERO					0
+#define BLEND_ONE					1
+#define BLEND_SRC_COLOR				2
+#define BLEND_ONE_MINUS_SRC_COLOR	3
+#define BLEND_SRC_ALPHA				4
+#define BLEND_ONE_MINUS_SRC_ALPHA	5
+#define BLEND_DST_ALPHA				6
+#define BLEND_ONE_MINUS_DST_ALPHA	7
+#define BLEND_DST_COLOR				8
+#define BLEND_ONE_MINUS_DST_COLOR	9
+#define BLEND_SRC_ALPHA_SATURATE	10
+
+// Formats texture
+#define GU_PSM_8888 0
+#define GU_PSM_5551 1
+#define GU_PSM_4444 2
+#define GU_PSM_5650 3
+
+// Types de texture
+#define TEX_TYPE_USE_VRAM	0x00000001
+#define TEX_TYPE_MIPMAP		0x00000002
+#define TEX_TYPE_8888		GU_PSM_8888
+#define TEX_TYPE_5551		GU_PSM_5551
+#define TEX_TYPE_4444		GU_PSM_4444
+#define TEX_TYPE_5650		GU_PSM_5650
+
+// Filtres de texture
+#define TEX_FILTER_NEAREST	0
+#define TEX_FILTER_LINEAR	1
+
+// Modes de rendu
+#define MODE_2D				0
+#define MODE_3D				1
+
+// Macros de couleur
+#ifndef ARGB
+#define ARGB(a, r, g, b)		(PIXEL_TYPE)((a << 24) | (r << 16) | (g << 8) | b)
+#endif
+#define RGBA8(r,g,b,a) ((a << 24) | (b << 16) | (g << 8) | r)
+
+// Constantes d'écran
+#define SCREEN_WIDTH			960
+#define SCREEN_HEIGHT			544
+#define SCREEN_WIDTH_F			960.0f
+#define SCREEN_HEIGHT_F			544.0f
+
+// Math
+#define DEG2RAD					(M_PI / 180.0f)
+#define RAD2DEG					(180.0f / M_PI)
+
+// Default blend
+#define DEFAULT_BLEND			0
+
+// Types de base
+typedef uint32_t PIXEL_TYPE;
+typedef unsigned int DWORD;
+
+#else //non PSP et non VITA
 
 
 #define BLEND_ZERO					GL_ZERO
@@ -356,6 +509,12 @@ public:
 	int mTexId;
 	bool mInVideoRAM;
 	PIXEL_TYPE* mBits;
+#elif defined (VITA)
+    void* mVitaTexture;  // vita2d_texture*
+    int mTextureFormat;
+    int mTexId;
+    bool mInVideoRAM;
+    PIXEL_TYPE* mBits;
 #else
 	GLuint mTexId;
     u8* mBuffer;
@@ -465,6 +624,9 @@ public:
 #if defined (PSP)
 	PIXEL_TYPE mColor[4];	// up to 4 vertices
 	int mBlend;				// GU_TFX_MODULATE, GU_TFX_DECAL, GU_TFX_BLEND, GU_TFX_REPLACE, GU_TFX_ADD
+#elif defined (VITA)
+	PIXEL_TYPE mColor[4];	// up to 4 vertices
+	int mBlend;				// Blend mode pour vita2d
 #else
 	float mTX0;
 	float mTY0;

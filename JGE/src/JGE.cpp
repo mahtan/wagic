@@ -72,7 +72,9 @@ u8 JGE::GetAnalogY()
     if (GetButtonState(JGE_BTN_DOWN)) return 0xff;
     return 0x80;
 }
-
+#elif defined (VITA)    // PS Vita specific code
+#include <vita2d.h>
+// Code spécifique PS Vita pour inputs/time
 #endif
 
 static map<JButton, float> holds;
